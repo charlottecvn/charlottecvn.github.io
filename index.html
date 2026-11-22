@@ -35,6 +35,12 @@ h1 b{font-weight:700}
 h2{color:var(--theme);font-weight:400;font-size:1.6rem;margin:2.8rem 0 1rem;clear:both}
 section>h2:first-child{font-size:2.6rem;font-weight:300;color:var(--text);margin-top:2.2rem}
 h3{font-weight:500;font-size:1.05rem;margin:1.6rem 0 .6rem}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem 1.5rem}
+.res figure{margin:0;text-align:center}
+
+.res img{width:100%;height:150px;object-fit:contain}
+.res figcaption{font-size:.9rem;color:var(--light);margin-top:.3rem}
+:root[data-theme="dark"] .res img{filter:invert(1) hue-rotate(180deg)}
 .yr{color:var(--light);font-size:2rem;font-weight:100;text-align:right;border-bottom:1px solid var(--div);margin:1.6rem 0 .8rem}
 ol{list-style:none;margin:0;padding:0}
 .bib li{display:grid;grid-template-columns:110px 1fr;gap:16px;margin-bottom:1.1rem}
@@ -78,6 +84,13 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--foot);color:var(-
 <p>My <a href="https://www.ru.nl/onderzoek/onderzoeksprojecten/graph-neural-networks-phd">PhD</a>, <i>Grow with the Flow: Scalable Graph Neural Networks for Energy Grid Reliability</i>, developed graph neural networks for assessing whether medium-voltage cables are n-1 secure directly from grid topology, in close collaboration with Alliander and the AI for Energy Grids Lab (ICAI). This includes deep ensembles for uncertainty quantification, edge-centric GNNs, endpoint symmetry in edge updates, and adaptive rewiring.</p>
 <p>Before that, I worked on precipitation nowcasting of high-intensity rainfall with deep generative models, together with KNMI. I am a member of <a href="https://www.aimet.nl">AIMET-NL</a>, the Dutch community for AI in weather forecasting and meteorology.</p>
 <p>I am particularly interested in the intersection of energy, weather, and climate: as the energy system electrifies and relies more on wind and solar, both supply and demand become increasingly weather-driven, and a changing climate makes the extremes that stress the grid more frequent. My research interests include graph neural networks, uncertainty quantification, load forecasting, nowcasting, and machine learning for weather and climate impacts on the energy system.</p>
+
+<h2>research</h2>
+<div class="res">
+<figure><img src="figs/gnn.svg" alt="🔎 graph neural networks"><figcaption>🔎 graph neural networks</figcaption></figure>
+<figure><img src="figs/grid.svg" alt="⚡️ n-1 grid reliability"><figcaption>⚡️ n-1 grid reliability</figcaption></figure>
+<figure><img src="figs/nowcast.svg" alt="🌦️ precipitation nowcasting"><figcaption>🌦️ precipitation nowcasting</figcaption></figure>
+</div>
 
 <h2>selected publications</h2>
 <ol class="bib">
