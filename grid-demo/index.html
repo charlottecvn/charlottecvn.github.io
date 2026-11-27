@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can You Keep the Lights On?</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#e8eaef;--card:#fff;--ink:#1e2235;--dark:#333840;--gray:#6b7280;--line:#d0d3dc;--green:#3a9455;--red:#c9434f;--orange:#c07d2f;--gold:#c9951a;--cable:#5a6b7d;--soft:rgba(0,0,0,.04)}
+body{font-family:'Outfit',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;user-select:none;-webkit-tap-highlight-color:transparent}
+.app{max-width:900px;margin:0 auto;padding:18px}
+header{text-align:center;padding:20px 0 4px;position:relative}
+h1{font-family:'Space Mono',monospace;font-size:clamp(1.4rem,5vw,2.3rem);color:var(--gold)}
+header p{color:var(--gray);font-weight:300}
+.lang{position:absolute;top:8px;right:0;display:flex;border:1.5px solid var(--dark);border-radius:8px;overflow:hidden}
+.lang button{font:700 .8rem 'Space Mono',monospace;padding:6px 10px;border:0;background:0 0;color:var(--dark);cursor:pointer}
+.lang button.on{background:var(--dark);color:#fff}
+.dots{display:flex;justify-content:center;gap:10px;margin:12px 0 6px}
+.dot{width:12px;height:12px;border-radius:50%;background:#b8bcc6;transition:.4s}
+.dot.active{background:var(--dark);transform:scale(1.2)}
+.dot.done{background:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:12px 0;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h2{font-family:'Space Mono',monospace;font-size:1.1rem;margin-bottom:16px;color:var(--dark)}
+h2.red{color:var(--red)}
+h3{margin-bottom:18px;line-height:1.5}
+p{line-height:1.7}
+.info{background:var(--soft);border-left:3px solid var(--dark);padding:14px 18px;border-radius:0 10px 10px 0;margin:14px 0;line-height:1.6}
+.info.ok{background:rgba(58,148,85,.08);border-color:var(--green)}
+.info.bad{background:rgba(201,67,79,.08);border-color:var(--red)}
+.info.warn{background:rgba(192,125,47,.08);border-color:var(--orange)}
+.rules{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font:.82rem 'Space Mono',monospace;margin:12px 0;padding:10px 14px;background:var(--soft);border-radius:8px;border:1px solid var(--line)}
+.rules b{color:var(--dark)}
+svg#grid{width:100%;max-width:700px;display:block;margin:0 auto;touch-action:manipulation}
+.cable{fill:none;stroke-linecap:round;transition:stroke .35s,stroke-width .35s}
+.cable.on{stroke:var(--cable);stroke-width:4}
+.cable.full{stroke:var(--orange);stroke-width:4.5}
+.cable.over{stroke:var(--red);stroke-width:5;animation:pulse 1s ease-in-out infinite}
+.cable.idle{stroke:#c3c8d2;stroke-width:3}
+.cable.opt{stroke:#8896a7;stroke-width:3;stroke-dasharray:9 7}
+.cable.broken{stroke:#b0b3c0;stroke-width:2.5;stroke-dasharray:3 6}
+.flow{fill:none;stroke:#ffd54a;stroke-width:2;stroke-dasharray:3 14;stroke-linecap:round;animation:run .9s linear infinite;pointer-events:none}
+@keyframes run{to{stroke-dashoffset:-17}}
+@keyframes pulse{50%{stroke-opacity:.45}}
+.hit{stroke:transparent;stroke-width:28;cursor:pointer}
+.hit:hover+.hl,.hl.hov{stroke:#ffd54a55}
+.hl{stroke:transparent;stroke-width:14;pointer-events:none}
+.ftxt{font:700 12.5px 'Space Mono',monospace;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;fill:#3d4a5c;pointer-events:none}
+.ftxt.full{fill:var(--orange)}
+.ftxt.over{fill:var(--red);font-size:14px}
+.house .body{stroke-width:2.5;transition:.4s}
+.house.on .body{fill:#fff8d6;stroke:var(--cable)}
+.house.on .win{fill:#ffc928;filter:drop-shadow(0 0 4px #ffc928)}
+.house.off .body{fill:#d9dce3;stroke:var(--red)}
+.house.off .win{fill:#3a3f4b}
+.house.off{animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{50%{opacity:.6}}
+.lbl{font:700 12px 'Space Mono',monospace;fill:var(--gray);pointer-events:none}
+.zap{font-size:28px;pointer-events:none;animation:flick .8s infinite}
+.btn{font:.9rem 'Space Mono',monospace;padding:12px 26px;border:2px solid var(--dark);background:0 0;color:var(--dark);border-radius:8px;cursor:pointer;transition:.25s;text-transform:uppercase;letter-spacing:1px}
+.btn:hover{background:var(--soft)}
+.btn.pr{background:#3d4a5c;color:#fff;font-weight:700}
+.btn.pr:hover{background:#4d5d72}
+.btn.sm{padding:9px 16px;font-size:.78rem}
+.btn.r{border-color:var(--red);color:var(--red)}
+.btn.g{border-color:var(--gray);color:var(--gray)}
+.brow{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.status{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font:.82rem 'Space Mono',monospace;margin:8px 0;color:var(--gray)}
+.sd{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.qopt{display:block;width:100%;background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin:8px 0;color:var(--ink);font:1rem 'Outfit',sans-serif;cursor:pointer;text-align:left;transition:.25s}
+.qopt:hover{border-color:var(--dark)}
+.qopt.ok{border-color:var(--green);background:rgba(58,148,85,.1);color:var(--green)}
+.qopt.no{border-color:var(--red);background:rgba(201,67,79,.1);color:var(--red)}
+.qopt.dis{pointer-events:none;opacity:.6}
+.qopt.dis.ok{opacity:1}
+.qprog{font:.8rem 'Space Mono',monospace;color:var(--gray);text-align:center;margin-bottom:12px}
+.score{text-align:center;padding:24px 0}
+.score-n{font:3.4rem 'Space Mono',monospace;color:var(--dark)}
+.fade{animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}}
+.hidden{display:none!important}
+.pts{position:absolute;top:8px;left:0;font:700 1rem 'Space Mono',monospace;background:var(--dark);color:#ffd54a;padding:6px 12px;border-radius:8px}
+.pts.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.toast{position:fixed;bottom:40px;left:50%;background:var(--dark);color:#ffd54a;font:700 1.05rem 'Space Mono',monospace;padding:10px 18px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:9;pointer-events:none;animation:toast 2.4s forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,20px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+body.flash::after{content:'';position:fixed;inset:0;background:#000;pointer-events:none;animation:blk .6s forwards}
+@keyframes blk{from{opacity:.65}to{opacity:0}}
+.timer{text-align:center;font:700 .9rem 'Space Mono',monospace;color:var(--gray);margin:8px 0}
+.rank{font:700 1.15rem 'Space Mono',monospace;color:var(--gold);margin-top:6px}
+.lb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.lb input{font:1rem 'Outfit',sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px}
+.lbt{width:100%;max-width:420px;margin:0 auto 10px;border-collapse:collapse;font:.9rem 'Space Mono',monospace}
+.lbt td{padding:6px 10px;border-bottom:1px solid var(--line)}
+.lbt td:last-child{text-align:right;font-weight:700}
+.lbt tr.me{background:#fff3c4}
+@media(max-width:600px){.pts{position:static;display:inline-block;margin-bottom:6px}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;min-width:140px;font:700 .78rem 'Space Mono',monospace;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--gray);cursor:pointer}
+.tabs button.on{border-color:var(--dark);background:var(--dark);color:#ffd54a}
+.mx{border-collapse:collapse;margin:6px auto;font:.8rem 'Space Mono',monospace}
+.mx td,.mx th{width:34px;height:28px;text-align:center;border:1px solid var(--line);color:#b8bcc6}
+.mx th{color:var(--dark);background:var(--soft)}
+.mx td.one{color:var(--dark);font-weight:700}
+.mx .sel{background:#fff3c4}
+.bfw{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:center;margin-top:10px}
+.bfr{display:flex;justify-content:space-between;font:.8rem 'Space Mono',monospace;padding:7px 10px;border-radius:6px;margin:4px 0;background:var(--soft)}
+.bfr.run{background:#fff3c4}.bfr.ok{background:rgba(58,148,85,.12);color:var(--green)}.bfr.no{background:rgba(201,67,79,.1);color:var(--red)}
+@media(max-width:600px){.bfw{grid-template-columns:1fr}}
+.jsvg{width:100%;display:block;margin:6px 0 4px}
+.stop{cursor:pointer}
+.stop circle{fill:#fff;stroke:#c3c8d2;stroke-width:2.5;transition:.3s}
+.stop.done circle{stroke:var(--cable)}
+.stop.cur circle{fill:#fff8d6;stroke:var(--gold);stroke-width:4}
+.stop text{text-anchor:middle;pointer-events:none}
+.kv{font:700 11px 'Space Mono',monospace;fill:var(--gray)}
+.stop.cur .kv{fill:var(--gold)}
+.jpath{stroke:#d0d3dc;stroke-width:6;stroke-linecap:round}
+.jlit{stroke:var(--cable);stroke-width:6;stroke-linecap:round;transition:.5s}
+.jflow{stroke:#ffd54a;stroke-width:3;stroke-dasharray:3 14;stroke-linecap:round;animation:run .7s linear infinite}
+.volt{display:inline-block;font:700 .85rem 'Space Mono',monospace;background:var(--dark);color:#ffd54a;padding:4px 10px;border-radius:6px;margin-bottom:10px}
+.lab{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.lab input[type=range]{width:100%;accent-color:var(--gold);height:28px}
+.meter{height:16px;background:#e3e5ea;border-radius:8px;overflow:hidden;margin:6px 0}
+.meter div{height:100%;transition:width .25s,background .25s}
+.mrow{display:flex;justify-content:space-between;font:.82rem 'Space Mono',monospace;color:var(--gray)}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.app-b{font:1rem 'Outfit',sans-serif;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;transition:.2s}
+.app-b.on{border-color:var(--gold);background:#fff8d6}
+.app-b small{display:block;color:var(--gray);font-family:'Space Mono',monospace}
+@media(max-width:600px){.card{padding:14px}.app{padding:10px}.lang{position:static;justify-content:center;width:max-content;margin:0 auto 8px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="pts" id="pp">⚡ <span id="pts">0</span></div>
+    <div class="lang"><button data-l="en">EN</button><button data-l="nl">NL</button></div>
+    <h1 id="title"></h1><p id="sub"></p>
+  </header>
+  <div class="dots"><div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div><div class="dot" id="d4"></div><div class="dot" id="d5"></div></div>
+  <div id="scene"></div>
+</div>
+<script>
+const SUBS={P:{x:350,y:55,load:0},S1:{x:160,y:170,load:1},S2:{x:540,y:170,load:1},S3:{x:70,y:305,load:1},S4:{x:260,y:305,load:1},S5:{x:540,y:305,load:1},S6:{x:260,y:440,load:1},S7:{x:540,y:440,load:1}};
+const CAP=4;
+const CABLES=[['P','S1'],['P','S2'],['S1','S3'],['S1','S4'],['S2','S5'],['S4','S6'],['S5','S7'],['S1','S2',1],['S4','S5',1],['S6','S7',1],['S3','S6',1]].map(([from,to,opt])=>({id:from+'_'+to,from,to,opt:!!opt}));
+const OFF={P_S1:[-22,-6],P_S2:[22,-6],S1_S3:[-20,-6],S1_S4:[18,-8],S2_S5:[30,0],S4_S6:[-30,0],S5_S7:[30,0],S1_S2:[0,-12],S4_S5:[0,-12],S6_S7:[0,-12],S3_S6:[-20,10]};
+const LBL={P:[0,40],S1:[-30,5,'end'],S2:[30,5,'start'],S3:[0,40],S4:[-30,5,'end'],S5:[30,5,'start'],S6:[0,40],S7:[0,40]};
+
+const T={
+nl:{ B:{bal:'Frequentiebewaker',bal2:'Vaste hand',kv:'Kabelsmelter',tr:'Trafo-afsteller',ring:'Ringmeester',sol:'Zonnekracht',cong:'Black-outmaker',n1:'N-1-expert',c1:'Omleider',c2:'Scherp oog',bf:'Brute forcer',x:'Heelal-schaal',gnn:'AI-operator'},
+ bonus:'sneller = meer punten',total:'Energiepunten',ranks:['Stagiair','Netbeheerder','Senior netbeheerder','Hoofd netbeheer'],team:'Teamnaam',save:'Opslaan in ranglijst',lbH:'Ranglijst',quizS:(s,n)=>`Quiz: ${s}/${n} goed`,
+ day:'dag',csT:'Hoe lost een computer dit op?',csTabs:['1 · Graaf','2 · Alles proberen','3 · Explosie','4 · Graph Neural Network'],csGo:'Hoe lost een computer dit op? →',
+ g0:'Voor een computer is een stroomnet een <strong>graaf</strong>: stations zijn <em>knopen</em>, kabels zijn <em>verbindingen</em>. In een computer sla je dat op als een <strong>burenmatrix</strong>. Tik op een knoop om zijn buren te zien.',gv:['Stroomnet','Graaf'],gm:'Burenmatrix: 1 = kabel, ◌ = reservekabel, 0 = geen verbinding',
+ b0:'De simpelste manier: <strong>alles proberen</strong> (<em>brute force</em>). Laat elke kabel één keer kapotgaan en probeer alle combinaties van de 4 reservekabels: 2⁴ = 16 per storing. Precies wat jij net deed, maar dan voor <em>alle</em> storingen.',
+ run:'▶ Start de computer',tries:n=>`Gecontroleerd: ${n} situaties`,safe:'veilig',unsafe:'niet veilig',
+ bfDone:(s,n)=>`<strong>Klaar!</strong> ${s} van de ${n} storingen zijn op te lossen. Eén onoplosbare storing is al genoeg: dit net is <strong>niet N-1-veilig</strong>.`,
+ x0:'Dit net heeft 4 reservekabels. Een echt net heeft er veel meer &mdash; en elke extra kabel <strong>verdubbelt</strong> het aantal combinaties (2ⁿ). Schuif maar:',
+ xb:'Reservekabels',xc:'Combinaties per storing',xt:'Rekentijd (100 storingen, 1 miljard checks/s)',
+ xn:'Dit heet een <strong>combinatorische explosie</strong>. Slimme algoritmes (zoals <strong>MILP</strong>) hoeven niet alles te proberen, maar doen alsnog <strong>~38 minuten</strong> over één echt net. En netbeheerders hebben duizenden netten&hellip;',
+ units:{s:'seconden',m:'minuten',h:'uur',d:'dagen',y:'jaar',u:'× de leeftijd van het heelal'},
+ n0:'Een <strong>Graph Neural Network</strong> (GNN) leert van duizenden opgeloste voorbeelden. Het werkt met <em>berichten</em>: in elke ronde stuurt elke knoop informatie naar zijn buren. Kies een knoop en klik op <em>Ronde +1</em>.',
+ rnd:'Ronde +1',predict:'⚡ Voorspel alle storingen',
+ rT:['Ronde 0: de knoop kent alleen zichzelf (zijn verbruik).','Ronde 1: de knoop heeft berichten van zijn buren gekregen.','Ronde 2: nu weet hij ook iets over de buren van zijn buren.','Ronde 3: de knoop "ziet" bijna het hele net!'],
+ pred:'Het GNN voorspelt voor <strong>alle</strong> storingen tegelijk of ze veilig zijn (groen = veilig, rood = niet veilig) &mdash; in ongeveer <strong>2 seconden</strong>, zonder alles te proberen.',
+ predNote:'Hier zijn alle voorspellingen goed. In het echt zit een GNN er soms naast; daarom meten onderzoekers hoe vaak hij gelijk heeft: de <em>nauwkeurigheid</em>.',
+ balGoal:'Houd de netfrequentie op 50 Hz! Het verbruik verandert over de dag: schuif de opwekking mee.',gen:'Opwekking',dem:'Verbruik',balS:['stabiel ✓','pas op!','stroomstoring dreigt!'],stable:s=>`Stabiel: ${s} s`,
+ trGoal:'Stel de transformator zo in dat er precies 10 kV uitkomt.',trLab:'Windingen rechterspoel',wind:'windingen',
+ trTip:v=>v===10?'<strong>Precies goed!</strong> 1500 : 100 windingen = 15 : 1, dus 150 kV wordt 10 kV.':v>10?`<strong>${v} kV is te hoog!</strong> Minder windingen = lagere spanning.`:`<strong>${v} kV is te laag.</strong> Meer windingen = hogere spanning.`,
+ ringNote:'Middenspanningskabels liggen vaak in een <strong>ring</strong>, maar één schakelaar staat normaal <strong>open</strong> (○). Probeer het: tik op een kabel om hem kapot te maken.',
+ rg:['Tik op een kabel om hem kapot te maken.','Huizen in het donker! Tik op de open schakelaar ○ om de ring te sluiten.','<strong>Hersteld!</strong> Je hebt de stroom omgeleid. In het echt moet je ook checken of de kabels dat aankunnen &mdash; dat ga jij straks doen.'],
+ sun:'Zonneschijn',solTip:n=>n<0?`De straat levert <strong>${-n} kW terug</strong>: de stroom gaat de <strong>andere kant</strong> op, het net in!`:`De straat haalt <strong>${n} kW</strong> uit het net.`,
+ solNote:'Vroeger ging stroom alleen van de centrale naar huis. Met zonnepanelen gaat het twee kanten op &mdash; daar zijn veel netten niet op gebouwd.',blackout:'Zekering eruit: de hele wijk zit in het donker!',
+journey:'Waar komt jouw stroom vandaan?',hook:'Je doet het licht aan en het gaat meteen branden. Maar die stroom heeft een hele reis gemaakt! Reis mee van de centrale tot aan je stopcontact.',go:'Begin de reis →',prev:'← Terug',nxt:'Verder →',boss:'Word netbeheerder →',
+ S:[['🏭','Opwekking','10–20 kV','Stroom wordt opgewekt in een <strong>centrale</strong>, een <strong>windpark</strong> of een <strong>zonnepark</strong>. Stroom kun je nauwelijks opslaan: wat er wordt opgewekt, moet <em>elke seconde</em> precies gelijk zijn aan wat iedereen gebruikt.'],
+  ['🗼','Hoogspanning','380 / 150 kV','Een transformator verhoogt de spanning naar wel <strong>380.000 volt</strong>. Via hoogspanningsmasten gaat de stroom honderden kilometers door het land. Maar waarom zo\'n hoge spanning? Probeer het zelf:'],
+  ['🏗️','Onderstation','150 → 10 kV','In een <strong>onderstation</strong> verlaagt een grote transformator de spanning naar <strong>middenspanning</strong>. Vanaf hier vertakt het net zich naar steden, dorpen en bedrijven.'],
+  ['〰️','Middenspanning','10 kV','Kabels <strong>onder de grond</strong> verbinden het onderstation met de wijken. Gaat er één kabel kapot, dan moet de stroom een <em>andere route</em> vinden. <strong>Dit is het net waar jij straks netbeheerder van bent!</strong>'],
+  ['🏘️','Trafohuisje','10 kV → 400 V','In jouw straat staat een klein gebouwtje: het <strong>trafohuisje</strong>. Het verlaagt de spanning naar <strong>400 volt</strong> en voedt een paar honderd huizen. Maar wat gebeurt er als de zon gaat schijnen?'],
+  ['🔌','Thuis','230 V','Eindstation: jouw <strong>stopcontact</strong>, 230 volt. Wat gebeurt er met het net als iedereen tegelijk stroom gaat gebruiken? Zet apparaten aan:']],
+ kvLab:'Spanning van de lijn',cur:'Stroomsterkte',loss:'Verloren als warmte',
+ kvTip:v=>v>=150?'Weinig verlies: daarom gebruiken we hoogspanning!':v>=50?'Al een flink deel gaat verloren...':'Een groot deel van de stroom verdwijnt als warmte in de kabel!',
+ kvNote:'Hogere spanning → lagere stroomsterkte → veel minder warmteverlies (verlies ∝ I²). Vereenvoudigd voorbeeld: 100 MW over 100 km.',
+ apps:[['💡','Lampen',.1],['💻','Laptop',.05],['☕','Waterkoker',2],['🧺','Wasmachine',2],['♨️','Warmtepomp',3],['🚗','Laadpaal',11]],
+ house:'Jouw huis',street:n=>`Als ${n} huizen in de wijk hetzelfde doen`,cable:'Kabel kan 4 MW aan',
+ appTip:o=>o?'<strong>Overbelast!</strong> Als iedereen tegelijk zijn auto laadt of verwarmt, past het niet door de kabel. Dit heet <strong>netcongestie</strong> &mdash; een groot probleem in Nederland.':'Past nog door de kabel. Probeer meer apparaten tegelijk!',title:'⚡ Kun jij het licht aan houden?',sub:'Interactieve uitdaging: betrouwbaarheid van het stroomnet',
+ start:'Start →',welcome:'Welkom, netbeheerder!',
+ intro:'Jij beheert een <strong>middenspanningsnet</strong> (10,5 kV) dat stroom levert aan 7 wijken.',
+ rules:`<span>⚡ Kabelcapaciteit: <b>${CAP} MW</b> per kabel</span><span>🏡 Elke wijk gebruikt: <b>1 MW</b></span>`,
+ mission:`<strong>Jouw missie:</strong> als er een kabel kapotgaat, <em>leid</em> je de stroom om via reservekabels, zodat elke wijk weer stroom heeft &mdash; zonder dat een kabel meer dan ${CAP} MW draagt!`,
+ how:'Tik op de <strong>gestippelde reservekabels</strong> om ze aan of uit te zetten. De getallen op de kabels laten zien hoeveel stroom erdoor gaat.',
+ q0h:'Eerst een snelle vraag...',q0:'Wat denk jij dat <em>N-1-veilig</em> betekent voor een stroomnet?',
+ q0o:['Het net blijft werken als één willekeurig onderdeel uitvalt, zonder overbelasting','Het net heeft precies N min 1 kabels','Het net kan N-1 stations verliezen','Het net gebruikt N-1 reservegeneratoren'],
+ q0e:'N-1 betekent: als er N onderdelen zijn, moet het net blijven werken als er <strong>1</strong> uitvalt.',
+ ok:'Goed zo!',no:'Net niet.',hl:'Het juiste antwoord is groen gemaakt.',
+ c1:'Uitdaging 1 &mdash; Kabelstoring!',startC1:'Start uitdaging 1 →',
+ c1i:'De bliksem heeft kabel <strong>S1 → S4</strong> geraakt! De wijken S4 en S6 zitten in het donker. Zet <strong>reservekabels</strong> aan om de stroom om te leiden &mdash; pas op voor overbelasting!',
+ c2:'Uitdaging 2 &mdash; Een lastigere storing!',
+ c2i:'De <strong>hoofdkabel van de bron naar S1</strong> is uitgevallen! Vier wijken (S1, S3, S4, S6) zitten zonder stroom. Lukt het om om te leiden zonder overbelasting?',
+ notSafe:'Niet N-1-veilig &mdash; onmogelijk!',giveUp:'Ik geef op &mdash; laat zien',reset:'Kabels resetten',next:'Volgende uitdaging →',again:'Opnieuw proberen',
+ lights:(a,b)=>`Licht aan: ${a}/${b} wijken`,overN:n=>`Overbelast: ${n}`,
+ win:'<strong>Gelukt!</strong> Dit net <strong>IS N-1-veilig</strong> voor deze storing &mdash; je hebt een goede omleiding gevonden! Alle wijken hebben stroom en geen kabel is overbelast.',
+ dark:'Er zitten nog wijken in het donker.',overl:'Een kabel is overbelast!',toggle:'Probeer een andere route.',
+ p2over:`<strong>Overbelast!</strong> Elke omleiding stuurt ergens meer dan ${CAP} MW door een kabel. Is deze storing eigenlijk wel op te lossen?`,
+ p1wrong:'<strong>Niet helemaal!</strong> Dit net <strong>IS</strong> N-1-veilig voor deze storing. Er bestaat een reservekabel die de stroom kan omleiden zonder overbelasting. Hint: kijk naar de <em>linkertak</em>, daar is nog ruimte.',
+ p2right:`<strong>Klopt!</strong> Dit net is <strong>NIET N-1-veilig</strong> voor deze storing. Als kabel P→S1 uitvalt, moet alle 7 MW door P→S2, maar die kabel kan maar ${CAP} MW aan. <strong>Er bestaat geen goede omleiding.</strong>`,
+ p1sol:`<strong>Oplossing:</strong> zet kabel <strong>S3 → S6</strong> aan! Dan krijgen S6 en S4 stroom via de linkertak (via S3). Kabel P→S1 draagt precies ${CAP} MW &mdash; krap, maar het past!`,
+ p2sol:`<strong>Antwoord:</strong> dit net is <strong>NIET N-1-veilig</strong> voor deze storing. Als P→S1 uitvalt, moet alle 7 MW door P→S2, en die kan maar ${CAP} MW aan. Geen enkele omleiding helpt.`,
+ key:'<strong>Belangrijk inzicht:</strong> om te weten of een net N-1-veilig is, moet je <em>elke mogelijke</em> kabelstoring testen. Echte netten hebben duizenden kabels &mdash; dat is enorm veel rekenwerk!',
+ quiz:'Doe de quiz →',qn:(i,n)=>`Vraag ${i} / ${n}`,nextQ:'Volgende vraag →',res:'Bekijk resultaat →',
+ QS:[{q:'Wat is de netfrequentie van het Europese stroomnet?',o:['50 Hz','60 Hz','100 Hz','230 Hz'],a:0},{q:'Waarom vervoeren we stroom over lange afstand met hoogspanning?',o:['Minder stroomsterkte, dus minder warmteverlies','Hoge masten zijn goedkoper','Het is veiliger voor vogels','Stroom gaat dan sneller'],a:0},{q:'Hoeveel kilometer elektriciteitskabel beheert netbeheerder Alliander in Nederland?',o:['Ongeveer 5.000 km','Ongeveer 20.000 km','Ongeveer 90.000 km','Ongeveer 500.000 km'],a:2},
+  {q:"Een echt middenspanningsnet heeft honderden kabels. Hoeveel storingsscenario's moet je controleren voor een volledige N-1-analyse?",o:['Maar 1 (het ergste geval)','10 (een willekeurige steekproef)','Eén per kabel','Eén per paar kabels'],a:2},
+  {q:'Hoe lang doen klassieke wiskundige optimalisatiemethoden over de N-1-check van één echt net?',o:['Minder dan een seconde','Een paar seconden','Minuten tot uren','Ongeveer een week'],a:2},
+  {q:'Hoeveel combinaties (aan/uit) zijn er met 10 reservekabels?',o:['10','20','100','1024'],a:3},{q:'Hoe lang doet een getraind Graph Neural Network (GNN) over hetzelfde net?',o:['Minuten tot uren','Een paar seconden','Ongeveer even lang','Dat kan het niet'],a:1},
+  {q:'Waarom is een snelle N-1-check handig in de praktijk?',o:['Netbeheerders hebben direct antwoord nodig bij het plannen van onderhoud of bij storingen','Het maakt stroom goedkoper','Dan zijn reservekabels niet meer nodig','Het vervangt alle menselijke netbeheerders'],a:0}],
+ yourScore:'Jouw score',pct:p=>`${p}% goed`,about:'Over het onderzoek',
+ aboutTxt:'Controleren of een echt stroomnet met duizenden kabels <strong>N-1-veilig</strong> is, kost met klassieke wiskundige optimalisatie (MILP) veel rekentijd: gemiddeld <em>~38 minuten per net</em>, en samen duizenden uren.<br><br><strong>Graph Neural Networks (GNN\'s)</strong> leren van eerder opgeloste voorbeelden en voorspellen N-1-veiligheid in <strong style="color:var(--green)">~2 seconden per net</strong> &mdash; zo\'n <strong>1.000× sneller</strong>. Zo krijgen netbeheerders bijna direct antwoord bij onderhoud en storingen.<br><br>Het GNN ziet het net als een <em>graaf</em> (stations = knopen, kabels = verbindingen) en voorspelt de veiligheid van elk mogelijk storingsscenario &mdash; allemaal tegelijk!',
+ play:'Opnieuw spelen'},
+en:{ B:{bal:'Frequency keeper',bal2:'Steady hand',kv:'Cable melter',tr:'Transformer tuner',ring:'Ring master',sol:'Sun power',cong:'Blackout maker',n1:'N-1 expert',c1:'Rerouter',c2:'Sharp eye',bf:'Brute forcer',x:'Universe scale',gnn:'AI operator'},
+ bonus:'faster = more points',total:'Energy points',ranks:['Trainee','Grid operator','Senior grid operator','Chief grid operator'],team:'Team name',save:'Save to leaderboard',lbH:'Leaderboard',quizS:(s,n)=>`Quiz: ${s}/${n} correct`,
+ day:'day',csT:'How does a computer solve this?',csTabs:['1 · Graph','2 · Try everything','3 · Explosion','4 · Graph Neural Network'],csGo:'How does a computer solve this? →',
+ g0:'To a computer, a power grid is a <strong>graph</strong>: substations are <em>nodes</em>, cables are <em>edges</em>. In memory it is stored as an <strong>adjacency matrix</strong>. Tap a node to see its neighbours.',gv:['Power grid','Graph'],gm:'Adjacency matrix: 1 = cable, ◌ = backup cable, 0 = no connection',
+ b0:'The simplest way: <strong>try everything</strong> (<em>brute force</em>). Break each cable once and try every combination of the 4 backup cables: 2⁴ = 16 per failure. Exactly what you just did, but for <em>all</em> failures.',
+ run:'▶ Start the computer',tries:n=>`Checked: ${n} situations`,safe:'safe',unsafe:'unsafe',
+ bfDone:(s,n)=>`<strong>Done!</strong> ${s} of the ${n} failures can be fixed. One unfixable failure is enough: this grid is <strong>not N-1 safe</strong>.`,
+ x0:'This grid has 4 backup cables. A real grid has many more &mdash; and every extra cable <strong>doubles</strong> the number of combinations (2ⁿ). Try it:',
+ xb:'Backup cables',xc:'Combinations per failure',xt:'Computing time (100 failures, 1 billion checks/s)',
+ xn:'This is called a <strong>combinatorial explosion</strong>. Smart algorithms (like <strong>MILP</strong>) do not need to try everything, but still take <strong>~38 minutes</strong> for one real grid. And grid operators have thousands of grids&hellip;',
+ units:{s:'seconds',m:'minutes',h:'hours',d:'days',y:'years',u:'× the age of the universe'},
+ n0:'A <strong>Graph Neural Network</strong> (GNN) learns from thousands of solved examples. It works with <em>messages</em>: in every round each node sends information to its neighbours. Pick a node and click <em>Round +1</em>.',
+ rnd:'Round +1',predict:'⚡ Predict all failures',
+ rT:['Round 0: the node only knows itself (its demand).','Round 1: the node has received messages from its neighbours.','Round 2: now it also knows about its neighbours\' neighbours.','Round 3: the node "sees" almost the whole grid!'],
+ pred:'The GNN predicts for <strong>all</strong> failures at once whether they are safe (green = safe, red = unsafe) &mdash; in about <strong>2 seconds</strong>, without trying everything.',
+ predNote:'Here every prediction is correct. In reality a GNN is sometimes wrong, so researchers measure how often it is right: the <em>accuracy</em>.',
+ balGoal:'Keep the grid frequency at 50 Hz! Demand changes during the day: slide generation along with it.',gen:'Generation',dem:'Demand',balS:['stable ✓','careful!','blackout imminent!'],stable:s=>`Stable: ${s} s`,
+ trGoal:'Set the transformer so that exactly 10 kV comes out.',trLab:'Windings right coil',wind:'windings',
+ trTip:v=>v===10?'<strong>Spot on!</strong> 1500 : 100 windings = 15 : 1, so 150 kV becomes 10 kV.':v>10?`<strong>${v} kV is too high!</strong> Fewer windings = lower voltage.`:`<strong>${v} kV is too low.</strong> More windings = higher voltage.`,
+ ringNote:'Medium-voltage cables often form a <strong>ring</strong>, but one switch is normally <strong>open</strong> (○). Try it: tap a cable to break it.',
+ rg:['Tap a cable to break it.','Homes in the dark! Tap the open switch ○ to close the ring.','<strong>Restored!</strong> You rerouted the power. In reality you must also check the cables can handle it &mdash; that is what you will do next.'],
+ sun:'Sunshine',solTip:n=>n<0?`The street <strong>feeds ${-n} kW back</strong>: power flows the <strong>other way</strong>, into the grid!`:`The street draws <strong>${n} kW</strong> from the grid.`,
+ solNote:'Electricity used to flow only from the power plant to homes. With solar panels it flows both ways &mdash; many grids were not built for that.',blackout:'Fuse blown: the whole neighbourhood is dark!',
+journey:'Where does your electricity come from?',hook:'You flip the switch and the light comes on instantly. But that electricity made quite a journey! Travel along from the power plant to your socket.',go:'Start the journey →',prev:'← Back',nxt:'Next →',boss:'Become a grid operator →',
+ S:[['🏭','Generation','10–20 kV','Electricity is generated in a <strong>power plant</strong>, a <strong>wind farm</strong> or a <strong>solar park</strong>. It can hardly be stored: what is produced must match what everyone uses, <em>every second</em>.'],
+  ['🗼','High voltage','380 / 150 kV','A transformer raises the voltage to as much as <strong>380,000 volts</strong>. Pylons carry the power hundreds of kilometres across the country. But why such a high voltage? Try it yourself:'],
+  ['🏗️','Substation','150 → 10 kV','In a <strong>substation</strong> a large transformer lowers the voltage to <strong>medium voltage</strong>. From here the grid branches out to towns, villages and businesses.'],
+  ['〰️','Medium voltage','10 kV','<strong>Underground</strong> cables connect the substation to neighbourhoods. If one cable breaks, the power must find <em>another route</em>. <strong>This is the grid you are about to operate!</strong>'],
+  ['🏘️','Transformer kiosk','10 kV → 400 V','In your street stands a small building: the <strong>transformer kiosk</strong>. It lowers the voltage to <strong>400 volts</strong> and feeds a few hundred homes. But what happens when the sun comes out?'],
+  ['🔌','Home','230 V','Final stop: your <strong>socket</strong>, 230 volts. What happens to the grid when everyone uses power at the same time? Switch on some appliances:']],
+ kvLab:'Line voltage',cur:'Current',loss:'Lost as heat',
+ kvTip:v=>v>=150?'Hardly any loss: that is why we use high voltage!':v>=50?'A big chunk is already lost...':'A large share of the power disappears as heat in the cable!',
+ kvNote:'Higher voltage → lower current → much less heat loss (loss ∝ I²). Simplified example: 100 MW over 100 km.',
+ apps:[['💡','Lights',.1],['💻','Laptop',.05],['☕','Kettle',2],['🧺','Washing machine',2],['♨️','Heat pump',3],['🚗','EV charger',11]],
+ house:'Your home',street:n=>`If ${n} homes in the neighbourhood do the same`,cable:'Cable can carry 4 MW',
+ appTip:o=>o?'<strong>Overloaded!</strong> If everyone charges their car or heats at once, it no longer fits through the cable. This is called <strong>grid congestion</strong> &mdash; a big problem in the Netherlands.':'Still fits through the cable. Try more appliances at once!',title:'⚡ Can You Keep the Lights On?',sub:'Interactive power grid reliability challenge',
+ start:'Start →',welcome:'Welcome, Grid Operator!',
+ intro:'You manage a <strong>medium-voltage power grid</strong> (10.5 kV) delivering electricity to 7 neighbourhoods.',
+ rules:`<span>⚡ Cable capacity: <b>${CAP} MW</b> max each</span><span>🏡 Each neighbourhood needs: <b>1 MW</b></span>`,
+ mission:`<strong>Your mission:</strong> when a cable breaks, <em>reroute</em> power through backup cables so every neighbourhood gets power &mdash; without any cable exceeding ${CAP} MW!`,
+ how:'Tap the <strong>dashed backup cables</strong> to switch them on/off. The numbers on the cables show how much power flows through them.',
+ q0h:'First, a quick question...',q0:'What do you think <em>N-1 safety</em> means for a power grid?',
+ q0o:['The grid survives any single component failure without overloading','The grid has exactly N minus 1 cables','The grid can lose up to N-1 substations','The grid uses N-1 backup generators'],
+ q0e:'N-1 means: if there are N components, the grid must keep working when any <strong>1</strong> of them fails.',
+ ok:'Correct!',no:'Not quite.',hl:'The correct answer is highlighted in green.',
+ c1:'Challenge 1 &mdash; Cable Failure!',startC1:'Start Challenge 1 →',
+ c1i:'Lightning destroyed cable <strong>S1 → S4</strong>! Neighbourhoods S4 and S6 lost power. Switch on <strong>backup cables</strong> to reroute electricity &mdash; but watch out for overloads!',
+ c2:'Challenge 2 &mdash; A Harder Failure!',
+ c2i:'The <strong>main cable from the source to S1</strong> just failed! Four neighbourhoods (S1, S3, S4, S6) lost power. Can you reroute without overloading?',
+ notSafe:'Not N-1 safe &mdash; impossible!',giveUp:'I give up &mdash; show me',reset:'Reset cables',next:'Next Challenge →',again:'Try Again',
+ lights:(a,b)=>`Lights on: ${a}/${b} neighbourhoods`,overN:n=>`Overloaded: ${n}`,
+ win:'<strong>Success!</strong> This grid <strong>IS N-1 safe</strong> for this failure &mdash; you found a valid rerouting! All neighbourhoods powered, no cables overloaded.',
+ dark:'Some neighbourhoods are still dark.',overl:'Cable overload detected!',toggle:'Try another path.',
+ p2over:`<strong>Overload!</strong> Every rerouting pushes more than ${CAP} MW through some cable. Is this failure even fixable?`,
+ p1wrong:'<strong>Not quite!</strong> This grid actually <strong>IS</strong> N-1 safe for this failure. A backup cable can reroute power without overloading. Hint: look at the <em>left branch</em>, it has spare capacity.',
+ p2right:`<strong>Correct!</strong> This grid is <strong>NOT N-1 safe</strong> for this failure. When cable P→S1 breaks, all 7 MW must flow through P→S2, which can only carry ${CAP} MW. <strong>No valid rerouting exists.</strong>`,
+ p1sol:`<strong>Solution:</strong> switch on cable <strong>S3 → S6</strong>! S6 and S4 are then fed through the left branch (via S3). P→S1 carries exactly ${CAP} MW &mdash; tight, but it works!`,
+ p2sol:`<strong>Answer:</strong> this grid is <strong>NOT N-1 safe</strong> for this failure. When P→S1 breaks, all 7 MW must flow through P→S2, which can only carry ${CAP} MW. No rerouting can fix this.`,
+ key:'<strong>Key insight:</strong> checking N-1 safety means testing <em>every possible</em> single cable failure. Real grids have thousands of cables &mdash; a massive computational challenge!',
+ quiz:'Take the Quiz →',qn:(i,n)=>`Question ${i} / ${n}`,nextQ:'Next Question →',res:'See Results →',
+ QS:[{q:'What is the frequency of the European power grid?',o:['50 Hz','60 Hz','100 Hz','230 Hz'],a:0},{q:'Why do we transport electricity over long distances at high voltage?',o:['Lower current, so less heat loss','Tall pylons are cheaper','It is safer for birds','Electricity travels faster'],a:0},{q:'How many kilometres of electricity cable does grid operator Alliander manage in the Netherlands?',o:['About 5,000 km','About 20,000 km','About 90,000 km','About 500,000 km'],a:2},
+  {q:'A real medium-voltage grid can have hundreds of cables. How many failure scenarios must be checked for a full N-1 analysis?',o:['Just 1 (the worst case)','10 (a random sample)','One per cable','One per pair of cables'],a:2},
+  {q:'How long do traditional mathematical optimisation methods take to verify N-1 for a single real grid?',o:['Less than a second','A few seconds','Minutes to hours','About a week'],a:2},
+  {q:'How many on/off combinations are there with 10 backup cables?',o:['10','20','100','1024'],a:3},{q:'How long does a trained Graph Neural Network (GNN) take for the same grid?',o:['Minutes to hours','A few seconds','About the same','It cannot do this'],a:1},
+  {q:'Why is fast N-1 assessment useful in practice?',o:['Grid operators need real-time answers when planning maintenance or during emergencies','It makes electricity cheaper','It eliminates the need for backup cables','It replaces all human grid operators'],a:0}],
+ yourScore:'Your Score',pct:p=>`${p}% correct`,about:'About the Research',
+ aboutTxt:'Verifying <strong>N-1 safety</strong> for real power grids with thousands of cables is computationally expensive with traditional mathematical optimisation (MILP): on average <em>~38 minutes per grid</em>, adding up to thousands of hours.<br><br><strong>Graph Neural Networks (GNNs)</strong> learn from previously solved examples and predict N-1 safety in <strong style="color:var(--green)">~2 seconds per grid</strong> &mdash; roughly <strong>1,000× faster</strong>. This enables near real-time decision support for grid operators during maintenance and emergencies.<br><br>The GNN treats the grid as a <em>graph</em> (substations = nodes, cables = edges) and predicts the safety of every possible failure scenario &mdash; all at once!',
+ play:'Play Again'}};
+
+let tm,bh,bs,bg,tn=500,rb=-1,rsw=false,sp=0,js=0,kv=380,on=new Set(),last,lang='en',phase=0,broken='',act=new Set(),solved=false,gaveUp=false,msg='',score=0,qi=0,cur;
+const $=id=>document.getElementById(id),t=k=>T[lang][k];
+
+function setLang(l){lang=l;document.documentElement.lang=l;document.title=t('title').slice(2);$('title').textContent=t('title');$('sub').textContent=t('sub');document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));cur&&cur()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+function show(fn){clearInterval(tm);cur=fn;fn()}
+let pts=0,got=new Set(),t0=0,el=0,me=-1;
+function award(k,n){if(got.has(k))return;got.add(k);pts+=n;$('pts').textContent=pts;const pp=$('pp');pp.classList.remove('pop');void pp.offsetWidth;pp.classList.add('pop');const d=document.createElement('div');d.className='toast';d.textContent=`+${n} ⚡ ${t('B')[k]||''}`;document.body.append(d);setTimeout(()=>d.remove(),2400)}
+const bonus=()=>200+Math.max(0,200-5*el);
+function lb(){try{return JSON.parse(localStorage.getItem('gridLb')||'[]')}catch(e){return[]}}
+function saveLb(){const l=lb(),e={n:($('tn').value.trim()||'?').slice(0,20),p:pts,id:Date.now()};me=e.id;l.push(e);l.sort((a,b)=>b.p-a.p);try{localStorage.setItem('gridLb',JSON.stringify(l.slice(0,10)))}catch(e){}$('lbf').classList.add('hidden');drawLb()}
+function drawLb(){const l=lb();$('lbt').innerHTML=l.length?`<h3 style="text-align:center;margin:8px 0">🏆 ${t('lbH')}</h3><table class="lbt">${l.map((x,i)=>`<tr class="${x.id===me?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1+'.'}</td><td></td><td>⚡ ${x.p}</td></tr>`).join('')}</table>`:'';$('lbt').querySelectorAll('tr').forEach((r,i)=>r.children[1].textContent=l[i].n)}
+
+function calc(){
+  const adj={};Object.keys(SUBS).forEach(s=>adj[s]=[]);
+  CABLES.forEach(c=>{if(c.id===broken||(c.opt&&!act.has(c.id)))return;adj[c.from].push([c.to,c.id]);adj[c.to].push([c.from,c.id])});
+  const par={P:null},parC={},q=['P'];
+  while(q.length){const n=q.shift();for(const[m,cid]of adj[n])if(!(m in par)){par[m]=n;parC[m]=cid;q.push(m)}}
+  const kids={};Object.keys(SUBS).forEach(s=>kids[s]=[]);
+  Object.keys(parC).forEach(s=>kids[par[s]].push(s));
+  const dl=n=>SUBS[n].load+kids[n].reduce((a,c)=>a+dl(c),0);
+  const flow={},dir={};
+  Object.entries(parC).forEach(([s,cid])=>{flow[cid]=dl(s);dir[cid]=[par[s],s]});
+  return{pow:s=>s in par,flow,dir};
+}
+
+function house(id,{x,y},on){
+  return `<g class="house ${on?'on':'off'}"><path class="body" d="M${x-17} ${y-2}L${x} ${y-18}L${x+17} ${y-2}V${y+16}H${x-17}Z"/><rect class="win" x="${x-9}" y="${y+1}" width="7" height="7" rx="1"/><rect class="win" x="${x+2}" y="${y+1}" width="7" height="7" rx="1"/></g>`;
+}
+
+function svg(st){
+  const lock=solved||gaveUp;let s='<svg id="grid" viewBox="0 0 700 500">',top='',hits='';
+  CABLES.forEach(c=>{
+    const a=SUBS[c.from],b=SUBS[c.to],f=st.flow[c.id]||0,on=!c.opt||act.has(c.id);
+    const cls=c.id===broken?'broken':!on?'opt':f>CAP?'over':f===CAP?'full':f?'on':'idle';
+    s+=`<line class="cable ${cls}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+    if(f){const[u,v]=st.dir[c.id].map(k=>SUBS[k]),[dx,dy]=OFF[c.id];
+      s+=`<line class="flow" x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}"/>`;
+      top+=`<text class="ftxt ${cls}" x="${(a.x+b.x)/2+dx}" y="${(a.y+b.y)/2+dy}">${f}/${CAP} MW</text>`}
+    if(c.opt&&!lock)hits+=`<line class="cable hit" data-id="${c.id}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><line class="cable hl" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+  });
+  if(broken){const c=CABLES.find(c=>c.id===broken);top+=`<text class="zap" x="${(SUBS[c.from].x+SUBS[c.to].x)/2-14}" y="${(SUBS[c.from].y+SUBS[c.to].y)/2+10}">⚡</text>`}
+  s+=hits;
+  Object.entries(SUBS).forEach(([id,n])=>{
+    const[dx,dy,an='middle']=LBL[id];
+    s+=id==='P'?`<circle cx="${n.x}" cy="${n.y}" r="24" fill="#c8ebd3" stroke="var(--green)" stroke-width="2.5"/><text x="${n.x}" y="${n.y+9}" text-anchor="middle" font-size="24">🏭</text>`:house(id,n,st.pow(id));
+    s+=`<text class="lbl" x="${n.x+dx}" y="${n.y+dy}" text-anchor="${an}">${id==='P'?(lang==='nl'?'Bron':'Source'):id}</text>`;
+  });
+  return s+top+'</svg>';
+}
+
+function renderGrid(){
+  const st=calc(),subs=Object.keys(SUBS).filter(s=>s!=='P'),n=subs.filter(st.pow).length,o=Object.values(st.flow).filter(f=>f>CAP).length,all=n===subs.length;
+  if(!solved&&!gaveUp&&act.size){
+    if(all&&!o){solved=true;award('c1',bonus());(last=()=>msg=`<div class="info ok fade">${t('win')}</div><div class="brow"><button class="btn pr" onclick="show(p2)">${t('next')}</button></div>`)()}
+    else msg=`<div class="info warn fade">${phase===2&&o?t('p2over'):[!all&&t('dark'),o&&t('overl'),t('toggle')].filter(Boolean).join(' ')}</div>`;
+  }
+  if(!act.size&&!solved&&!gaveUp)msg='';if(o&&!solved&&!gaveUp){document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash')}
+  $('gc').innerHTML=svg(st);
+  $('sc').innerHTML=`<div class="status"><span><span class="sd" style="background:${all?'#ffc928':'var(--red)'}"></span>${t('lights')(n,subs.length)}</span><span><span class="sd" style="background:${o?'var(--red)':'var(--green)'}"></span>${t('overN')(o)}</span></div>`;
+  $('mc').innerHTML=msg;
+  $('rc').innerHTML=act.size&&!solved&&!gaveUp?`<div class="brow"><button class="btn sm" onclick="act.clear();renderGrid()">${t('reset')}</button></div>`:'';
+  $('ab').classList.toggle('hidden',solved||gaveUp);
+  document.querySelectorAll('.hit').forEach(el=>el.onclick=()=>{const id=el.dataset.id;act.has(id)?act.delete(id):act.add(id);renderGrid()});
+}
+
+function dots(k){[1,2,3,4,5].forEach(i=>$('d'+i).className='dot'+(k>i?' done':k===i?' active':''))}
+
+function intro(){phase=0;dots(0);$('scene').innerHTML=`<div class="card fade"><h2>${t('journey')}</h2><p>${t('hook')}</p><div class="brow"><button class="btn pr" onclick="js=0;show(journey)">${t('go')}</button></div></div>`}
+
+function journey(){
+  phase=0;dots(1);const S=t('S'),X=i=>60+i*116;
+  let g=`<svg class="jsvg" viewBox="0 0 700 150"><line class="jpath" x1="60" y1="60" x2="640" y2="60"/><line class="jlit" x1="60" y1="60" x2="${X(js)}" y2="60"/>${js?`<line class="jflow" x1="60" y1="60" x2="${X(js)}" y2="60"/>`:''}`;
+  S.forEach(([ic,n,v],i)=>g+=`<g class="stop ${i<js?'done':i===js?'cur':''}" data-s="${i}"><circle cx="${X(i)}" cy="60" r="${i===js?32:26}"/><text x="${X(i)}" y="70" font-size="${i===js?28:22}">${ic}</text><text class="kv" x="${X(i)}" y="118">${n}</text><text class="kv" x="${X(i)}" y="136">${v}</text></g>`);
+  const[ic,n,v,txt]=S[js];
+  $('scene').innerHTML=`<div class="card fade"><h2>${t('journey')}</h2>${g}</svg><div class="fade"><h3 style="margin:8px 0 6px">${ic} ${n}</h3><span class="volt">${v}</span><p>${txt}</p><div class="lab" id="lab"></div></div><div class="brow"><button class="btn sm" ${js?'':'style="visibility:hidden"'} onclick="js--;show(journey)">${t('prev')}</button>${js<5?`<button class="btn pr" onclick="js++;show(journey)">${t('nxt')}</button>`:`<button class="btn pr" onclick="show(mission)">${t('boss')}</button>`}</div></div>`;
+  document.querySelectorAll('.stop').forEach(e=>e.onclick=()=>{js=+e.dataset.s;show(journey)});
+  LABS[js]();
+}
+const svgS=(h,c='')=>`<svg class="jsvg ${c}" viewBox="0 0 700 ${h}">`,mtr=(id,l,r='')=>`<div class="mrow"><span>${l}</span><b id="${id}">${r}</b></div>`;
+const D=h=>10+4*Math.exp(-(((h-8)/2)**2))+7*Math.exp(-(((h-19)/2.5)**2)),GX=h=>340+h*14.5,GY=w=>160-(w-6)*7.5;
+function balLab(){
+  bh=6;bs=0;bg=12;
+  let pts='';for(let h=0;h<=24;h+=.5)pts+=`${GX(h)},${GY(D(h))} `;
+  $('lab').innerHTML=`<p><strong>${t('balGoal')}</strong></p>${svgS(190)}
+  <path d="M40 150A120 120 0 0 1 280 150" fill="none" stroke="#e3e5ea" stroke-width="18"/><path d="M139 32A120 120 0 0 1 181 32" fill="none" stroke="var(--green)" stroke-width="18"/>
+  <text class="kv" x="40" y="176" text-anchor="middle">49 Hz</text><text class="kv" x="160" y="20" text-anchor="middle">50 Hz</text><text class="kv" x="280" y="176" text-anchor="middle">51 Hz</text>
+  <line id="ndl" x1="160" y1="150" x2="160" y2="44" stroke="var(--dark)" stroke-width="4" stroke-linecap="round" style="transition:transform .25s"/><circle cx="160" cy="150" r="8" fill="var(--dark)"/>
+  <text id="hz" x="160" y="186" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" font-size="16"></text>
+  <line x1="340" y1="160" x2="688" y2="160" stroke="#c3c8d2"/><polyline points="${pts}" fill="none" stroke="var(--cable)" stroke-width="3"/>
+  <line id="gl" x1="340" x2="688" stroke="var(--gold)" stroke-width="3" stroke-dasharray="6 4"/><circle id="dm" r="7" fill="var(--cable)"/>
+  <text class="kv" x="345" y="178">0:00</text><text class="kv" x="514" y="178" text-anchor="middle">12:00</text><text class="kv" x="688" y="178" text-anchor="end">24:00</text>
+  <text class="kv" x="350" y="14" fill="var(--cable)">— ${t('dem')}</text><text class="kv" x="470" y="14" style="fill:var(--gold)">- - ${t('gen')}</text></svg>
+  ${mtr('gv',t('gen'))}<input type="range" min="8" max="22" step="0.5" value="${bg}" oninput="bg=+this.value;balUpd()">
+  <div class="mrow"><span id="bt"></span><b id="bsc"></b></div>`;
+  tm=setInterval(()=>{bh=(bh+.1)%24;balUpd(1)},250);balUpd();
+}
+function balUpd(tick){
+  const d=D(bh),f=Math.max(49,Math.min(51,50+(bg-d)*.12)),e=Math.abs(f-50),k=e<.1?0:e<.4?1:2;
+  if(tick&&!k)bs+=.25;bs>=10&&award('bal',100);bs>=30&&award('bal2',100);
+  $('ndl').style.transform=`rotate(${(f-50)*90}deg)`;$('ndl').style.transformOrigin='160px 150px';
+  $('hz').textContent=f.toFixed(2)+' Hz';$('hz').style.fill=['var(--green)','var(--orange)','var(--red)'][k];
+  $('gl').setAttribute('y1',GY(bg));$('gl').setAttribute('y2',GY(bg));$('dm').setAttribute('cx',GX(bh));$('dm').setAttribute('cy',GY(d));
+  $('gv').textContent=bg+' GW';$('bt').innerHTML=`${String(bh|0).padStart(2,'0')}:${bh%1>=.5?'30':'00'} &mdash; ${t('balS')[k]}`;$('bsc').textContent=t('stable')(bs|0);
+}
+function kvLab(){
+  $('lab').innerHTML=`${svgS(120)}<path d="M60 30L40 110M60 30L80 110M45 50H75M640 30L620 110M640 30L660 110M625 50H655" stroke="var(--gray)" stroke-width="3" fill="none"/><text x="20" y="20" font-size="20">🏭</text><text x="655" y="20" font-size="20">🏗️</text>
+  <path id="kvc" d="M60 32Q350 90 640 32" fill="none" stroke-linecap="round"/><path id="kvf" class="flow" d="M60 32Q350 90 640 32"/><text id="kvh" x="350" y="104" text-anchor="middle" font-size="22"></text></svg>
+  ${mtr('kvv',t('kvLab'))}<input type="range" min="10" max="380" step="10" value="${kv}" oninput="kv=+this.value;kvUpd()">${mtr('kva',t('cur'))}<div class="mrow" style="margin-top:8px"><span>${t('loss')}</span><b id="kvl"></b></div><div class="meter"><div id="kvm"></div></div><p id="kvt" style="font-weight:600"></p><p style="font-size:.82rem;color:var(--gray)">${t('kvNote')}</p>`;
+  kvUpd();
+}
+function kvUpd(){
+  const l=Math.min(100,2e4/kv/kv),a=1e5/kv,c=l>20?'var(--red)':l>3?'var(--orange)':'var(--green)';l>50&&award('kv',50);
+  $('kvv').textContent=kv+' kV';$('kva').textContent=Math.round(a).toLocaleString(lang)+' A';$('kvl').textContent=(l<1?l.toFixed(1):Math.round(l))+'%';$('kvm').style.width=Math.max(l,1)+'%';$('kvm').style.background=c;$('kvt').textContent=t('kvTip')(kv);
+  const k=$('kvc');k.style.stroke=l>20?'#e0452f':l>3?'#d88a2c':'#5a6b7d';k.style.strokeWidth=3+a/900;k.style.filter=l>3?`drop-shadow(0 0 ${l/6}px #ff5a1f)`:'none';
+  $('kvf').style.animationDuration=Math.max(.15,1.4-a/8000)+'s';$('kvh').textContent=l>20?'🔥🔥🔥':l>3?'🔥':'';
+}
+function coil(x,n,c){let s='';for(let i=0;i<n;i++)s+=`<ellipse cx="${x}" cy="${55+i*(110/n)+55/n}" rx="34" ry="${Math.min(9,48/n)}" fill="none" stroke="${c}" stroke-width="3"/>`;return s}
+function trLab(){$('lab').innerHTML=`<p><strong>${t('trGoal')}</strong></p><div id="trs"></div>${mtr('trn',t('trLab'))}<input type="range" min="10" max="500" step="10" value="${tn}" oninput="tn=+this.value;trUpd()"><div id="trt" class="info"></div>`;trUpd()}
+function trUpd(){
+  const v=tn/10,ok=v===10,c=ok?'var(--green)':v>10?'var(--red)':'var(--orange)';ok&&award('tr',100);
+  $('trs').innerHTML=`${svgS(190)}<rect x="230" y="40" width="240" height="140" rx="10" fill="none" stroke="#9aa3b2" stroke-width="16"/>${coil(230,10,'#b87333')}${coil(470,Math.max(1,Math.round(tn/50)),'#b87333')}
+  <line class="flow" x1="40" y1="110" x2="196" y2="110" style="stroke-width:4"/><line class="flow" x1="504" y1="110" x2="660" y2="110" style="stroke-width:${1+v/8}"/>
+  <text class="kv" x="230" y="22" text-anchor="middle">1500 ${t('wind')}</text><text class="kv" x="470" y="22" text-anchor="middle">${tn} ${t('wind')}</text>
+  <text x="90" y="95" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700">150 kV</text><text x="610" y="95" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" fill="${c}">${v} kV</text></svg>`;
+  $('trn').textContent=tn;$('trt').className='info '+(ok?'ok':'warn');$('trt').innerHTML=t('trTip')(v);
+}
+const RN={O:[350,40],A:[170,90],B:[170,190],C:[530,190],D:[530,90]},RC=[['O','A'],['A','B'],['B','C'],['C','D'],['D','O']];
+function ringLab(){$('lab').innerHTML=`<p>${t('ringNote')}</p><div id="rs"></div><div id="rt" class="info"></div>`;ringUpd()}
+function ringUpd(){
+  const live=i=>i!==rb&&(i!==2||rsw),pw=new Set(['O']);
+  for(let k=0;k<5;k++)RC.forEach(([a,b],i)=>{if(live(i)&&(pw.has(a)||pw.has(b))){pw.add(a);pw.add(b)}});
+  let s=svgS(230);
+  RC.forEach(([a,b],i)=>{const[x1,y1]=RN[a],[x2,y2]=RN[b];s+=`<line class="cable ${i===rb?'broken':i===2&&!rsw?'opt':'on'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>${live(i)&&pw.has(a)?`<line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`:''}<line class="cable hit" data-i="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+  if(rb>=0){const[a,b]=RC[rb];s+=`<text class="zap" x="${(RN[a][0]+RN[b][0])/2-14}" y="${(RN[a][1]+RN[b][1])/2+10}">⚡</text>`}
+  s+=`<g data-i="2" class="hit2" style="cursor:pointer"><circle cx="350" cy="190" r="17" fill="#fff" stroke="${rsw?'var(--green)':'var(--red)'}" stroke-width="3"/><text x="350" y="196" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" font-size="14" fill="${rsw?'var(--green)':'var(--red)'}">${rsw?'●':'○'}</text></g>`;
+  s+=`<circle cx="350" cy="40" r="24" fill="#c8ebd3" stroke="var(--green)" stroke-width="2.5"/><text x="350" y="49" text-anchor="middle" font-size="22">🏗️</text>`;
+  ['A','B','C','D'].forEach(k=>s+=house(k,{x:RN[k][0],y:RN[k][1]},pw.has(k)));
+  $('rs').innerHTML=s+'</svg>';
+  const all=['A','B','C','D'].every(k=>pw.has(k)),st=rb<0?0:all?2:1;st===2&&award('ring',100);
+  $('rt').className='info '+['','bad','ok'][st];$('rt').innerHTML=t('rg')[st]+(st===2?` <button class="btn sm" onclick="rb=-1;rsw=false;ringUpd()">${t('again')}</button>`:'');
+  document.querySelectorAll('#rs .hit').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(i===2)rsw=!rsw;else if(rb<0)rb=i;ringUpd()});
+  document.querySelector('#rs .hit2').onclick=()=>{rsw=!rsw;ringUpd()};
+}
+function solLab(){$('lab').innerHTML=`<div id="ss"></div>${mtr('sv','☀️ '+t('sun'))}<input type="range" min="0" max="100" step="5" value="${sp}" oninput="sp=+this.value;solUpd()"><div id="st" class="info"></div><p style="font-size:.85rem;color:var(--gray)">${t('solNote')}</p>`;solUpd()}
+function solUpd(){
+  const f=sp/100,net=Math.round((6-18*f)*10)/10,X=i=>230+i*80;
+  let s=`${svgS(170)}<circle cx="640" cy="34" r="${16+f*8}" fill="#ffc928" opacity="${.2+f*.8}" style="filter:drop-shadow(0 0 ${f*14}px #ffc928)"/><text x="590" y="44" font-size="26" opacity="${1-f}">☁️</text>
+  <rect x="30" y="80" width="80" height="70" rx="6" fill="#d5dde6" stroke="var(--cable)" stroke-width="2.5"/><text x="70" y="124" text-anchor="middle" font-size="24">⚡</text><text class="kv" x="70" y="166" text-anchor="middle">${t('S')[4][1]}</text>
+  <line x1="110" y1="140" x2="${X(5)}" y2="140" stroke="var(--cable)" stroke-width="4"/>${net?`<line class="flow" style="stroke-width:${2+Math.abs(net)/2};${net<0?'stroke:#3a9455':''}" x1="${net>0?110:X(5)}" y1="140" x2="${net>0?X(5):110}" y2="140"/>`:''}`;
+  for(let i=0;i<6;i++){const x=X(i);s+=house('',{x,y:110},true)+`<line x1="${x}" y1="126" x2="${x}" y2="140" stroke="var(--cable)" stroke-width="2"/><path d="M${x-15} 94L${x} 81" stroke="${f>.1?'#2c4f8c':'#556'}" stroke-width="6" style="filter:drop-shadow(0 0 ${f*5}px #ffc928)"/>`}
+  $('ss').innerHTML=s+'</svg>';$('sv').textContent=sp+'%';net<0&&award('sol',50);$('st').className='info '+(net<0?'ok':'');$('st').innerHTML=t('solTip')(net);
+}
+function appLab(){$('lab').innerHTML=`<div class="apps">${t('apps').map(([ic,n,k],i)=>`<button class="app-b ${on.has(i)?'on':''}" data-i="${i}">${ic} ${n}<small>${k} kW</small></button>`).join('')}</div>${mtr('hk',t('house'))}<div id="street" style="font-size:20px;letter-spacing:2px;text-align:center;margin:10px 0"></div><div class="mrow" style="margin-top:8px"><span>${t('street')(400)}</span><b id="sk"></b></div><div class="meter"><div id="sm"></div></div><div class="mrow"><span></span><span>${t('cable')}</span></div><div id="at" class="info"></div>`;appUpd()}
+function appUpd(){
+  document.querySelectorAll('.app-b').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);b.classList.toggle('on');appUpd()});
+  const k=[...on].reduce((a,i)=>a+t('apps')[i][2],0),mw=k*.4,o=mw>CAP;o&&award('cong',50);
+  $('hk').textContent=parseFloat(k.toFixed(2))+' kW';$('sk').textContent=mw.toFixed(1)+' MW';
+  $('street').innerHTML=Array(20).fill(`<span style="filter:${o?'grayscale(1) brightness(.5)':k?'drop-shadow(0 0 4px #ffc928)':'grayscale(.6)'}">🏠</span>`).join('')+(o?'<div style="font-size:.85rem;color:var(--red);font-weight:700">'+t('blackout')+'</div>':'');
+  $('sm').style.width=Math.min(100,mw/CAP*100)+'%';$('sm').style.background=o?'var(--red)':mw>CAP*.75?'var(--orange)':'var(--green)';
+  $('at').className='info '+(o?'bad':'');$('at').innerHTML=t('appTip')(o);
+}
+const LABS=[balLab,kvLab,trLab,ringLab,solLab,appLab];
+
+function mission(){phase=0;dots(2);$('scene').innerHTML=`<div class="card fade"><h2>${t('welcome')}</h2><p>${t('intro')}</p><div class="rules">${t('rules')}</div><div class="info">${t('mission')}</div><p>${t('how')}</p><div class="brow"><button class="btn pr" onclick="show(preQ)">${t('start')}</button></div></div>`}
+
+function quizCard(head,q,opts,a,after){
+  $('scene').innerHTML=`<div class="card fade">${head}<h3>${q}</h3><div>${opts.map((o,i)=>`<button class="qopt" data-i="${i}">${o}</button>`).join('')}</div><div id="qfb"></div></div>`;
+  document.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    document.querySelectorAll('.qopt').forEach((x,j)=>{x.classList.add('dis');j===a&&x.classList.add('ok');j===i&&i!==a&&x.classList.add('no')});
+    i===a&&award(phase===3?'q'+qi:'n1',100);after(i===a);
+  });
+}
+
+function preQ(){phase=0;dots(2);quizCard(`<h2>${t('q0h')}</h2>`,t('q0'),t('q0o'),0,ok=>$('qfb').innerHTML=`<div class="info ${ok?'ok':'bad'} fade"><strong>${ok?t('ok'):t('no')}</strong> ${t('q0e')} ${ok?'':t('hl')}</div><div class="brow"><button class="btn pr" onclick="act=new Set();show(p1)">${t('startC1')}</button></div>`)}
+
+function challenge(p,br,h,cls,txt){
+  if(phase!==p){act=new Set();solved=gaveUp=false;msg='';last=null;t0=Date.now();el=0}
+  phase=p;broken=br;dots(p+1);
+  $('scene').innerHTML=`<div class="card fade"><h2 class="${cls}">${t(h)}</h2><div class="info">${t(txt)}</div><div class="rules">${t('rules')}</div><div class="timer">⏱ <span id="tmr">${el} s</span> · ${t('bonus')}</div><div id="gc"></div><div id="sc"></div><div id="mc"></div><div id="rc"></div><div class="brow" id="ab"><button class="btn sm r" onclick="notSafe()">${t('notSafe')}</button><button class="btn sm g" onclick="giveUp()">${t('giveUp')}</button></div></div>`;
+  if(solved||gaveUp)last&&last();
+  tm=setInterval(()=>{if(!solved&&!gaveUp){el=(Date.now()-t0)/1000|0;$('tmr').textContent=el+' s'}},250);
+  renderGrid();
+}
+const p1=()=>challenge(1,'S1_S4','c1','','c1i'),p2=()=>challenge(2,'P_S1','c2','red','c2i');
+const end=k=>`<div class="info ${k==='p2right'?'ok':k==='p2sol'?'bad':''} fade">${t(k)}</div><div class="info">${t('key')}</div><div class="brow"><button class="btn pr" onclick="cs=0;show(csl)">${t('csGo')}</button></div>`;
+function finish(f){gaveUp=true;last=()=>msg=f();msg=f();renderGrid()}
+function notSafe(){phase===1?finish(()=>`<div class="info bad fade">${t('p1wrong')}</div><div class="brow"><button class="btn pr sm" onclick="phase=0;show(p1)">${t('again')}</button></div>`):(award('c2',bonus()),finish(()=>end('p2right')))}
+function giveUp(){if(phase===1){act=new Set(['S3_S6']);finish(()=>`<div class="info fade">${t('p1sol')}</div><div class="brow"><button class="btn pr" onclick="show(p2)">${t('next')}</button></div>`)}else finish(()=>end('p2sol'))}
+
+const FAIL=CABLES.filter(c=>!c.opt),OPT=CABLES.filter(c=>c.opt),sub=m=>new Set(OPT.filter((c,i)=>m>>i&1).map(c=>c.id));
+const allOk=st=>Object.keys(SUBS).every(st.pow)&&!Object.values(st.flow).some(f=>f>CAP);
+function* bf(){for(const f of FAIL){let ok=false,n=0;for(let m=0;m<16&&!ok;m++){broken=f.id;act=sub(m);const st=calc();n++;ok=allOk(st);res[f.id]={ok,n,run:1};yield st}res[f.id].run=0}}
+const truth=()=>{const r={};res=r;for(const _ of bf());broken='';act=new Set();return r};
+let cs=0,res={},bfN=0,gsel='S7',gr=0,gview=1,xb=10,pred=false;
+function gsvg(ec={},hl=new Set(),fl=new Set()){
+  let s='<svg id="grid" viewBox="0 0 700 500">';
+  CABLES.forEach(c=>{const a=SUBS[c.from],b=SUBS[c.to];s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${ec[c.id]||(c.opt?'#b8bcc6':'var(--cable)')}" stroke-width="${ec[c.id]?7:4}" ${c.opt?'stroke-dasharray="9 7"':''} stroke-linecap="round"/>${fl.has(c.id)?`<line class="flow" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" style="stroke-width:3"/>`:''}`});
+  Object.entries(SUBS).forEach(([id,{x,y}])=>s+=`<g class="gn" data-n="${id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="24" fill="${hl.has(id)?'#ffe58a':'#fff'}" stroke="${id===gsel?'var(--gold)':'var(--dark)'}" stroke-width="${id===gsel?5:2.5}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" font-size="14">${id}</text></g>`);
+  return s+'</svg>';
+}
+const nb=n=>CABLES.filter(c=>c.from===n||c.to===n);
+function csl(){
+  phase=5;dots(4);solved=true;broken='';act=new Set();
+  $('scene').innerHTML=`<div class="card fade"><h2>${t('csT')}</h2><div class="tabs">${t('csTabs').map((x,i)=>`<button class="${i===cs?'on':''}" onclick="cs=${i};show(csl)">${x}</button>`).join('')}</div><div id="csb" class="fade"></div><div class="brow">${cs<3?`<button class="btn pr" onclick="cs++;show(csl)">${t('nxt')}</button>`:`<button class="btn pr" onclick="score=0;qi=0;show(quiz)">${t('quiz')}</button>`}</div></div>`;
+  [csGraph,csBf,csX,csGnn][cs]();
+}
+function csGraph(){
+  const N=Object.keys(SUBS),c=(a,b)=>CABLES.find(k=>(k.from===a&&k.to===b)||(k.from===b&&k.to===a));
+  $('csb').innerHTML=`<p>${t('g0')}</p><div class="brow">${t('gv').map((x,i)=>`<button class="btn sm ${i===gview?'pr':''}" onclick="gview=${i};csGraph()">${x}</button>`).join('')}</div><div id="gg" style="margin-top:10px">${gview?gsvg({},new Set(nb(gsel).map(k=>k.from===gsel?k.to:k.from))):svg(calc())}</div>
+  <p class="mrow" style="margin-top:8px"><span>${t('gm')}</span></p><table class="mx"><tr><th></th>${N.map(n=>`<th class="${n===gsel?'sel':''}">${n}</th>`).join('')}</tr>${N.map(a=>`<tr><th class="${a===gsel?'sel':''}">${a}</th>${N.map(b=>{const k=c(a,b);return `<td class="${a===gsel||b===gsel?'sel':''} ${k?'one':''}">${k?k.opt?'◌':'1':'0'}</td>`}).join('')}</tr>`).join('')}</table>`;
+  document.querySelectorAll('.gn').forEach(g=>g.onclick=()=>{gsel=g.dataset.n;csGraph()});
+}
+function csBf(){
+  $('csb').innerHTML=`<p>${t('b0')}</p><div class="brow"><button class="btn pr sm" id="bfb" onclick="bfRun()">${t('run')}</button></div><div class="bfw"><div id="bfg"></div><div><div id="bfl"></div><div id="bfc" class="mrow" style="margin-top:8px"></div></div></div><div id="bfm"></div>`;
+  res={};bfN=0;bfDraw(calc());
+}
+function bfDraw(st){
+  $('bfg').innerHTML=svg(st);
+  $('bfl').innerHTML=FAIL.map(f=>{const r=res[f.id];return `<div class="bfr ${r?r.run?'run':r.ok?'ok':'no':''}"><span>⚡ ${f.from}→${f.to}</span><b>${r?(r.run?'…':r.ok?'✓ '+t('safe'):'✗ '+t('unsafe'))+` (${r.n}/16)`:''}</b></div>`}).join('');
+  $('bfc').innerHTML=`<span>${t('tries')(bfN)}</span>`;
+}
+function bfRun(){
+  res={};bfN=0;$('bfb').disabled=true;$('bfm').innerHTML='';const g=bf();
+  tm=setInterval(()=>{const r=g.next();if(r.done){clearInterval(tm);award('bf',50);broken='';act=new Set();bfDraw(calc());const s=Object.values(res).filter(x=>x.ok).length;$('bfm').innerHTML=`<div class="info bad fade">${t('bfDone')(s,FAIL.length)}</div>`;$('bfb').disabled=false;return}bfN++;bfDraw(r.value)},70);
+}
+function fmtT(s){const u=t('units'),A=4.35e17;return s<60?s.toLocaleString(lang,{maximumSignificantDigits:2})+' '+u.s:s<3600?(s/60).toFixed(0)+' '+u.m:s<86400?(s/3600).toFixed(0)+' '+u.h:s<3.15e7?(s/86400).toFixed(0)+' '+u.d:s<A?Math.round(s/3.15e7).toLocaleString(lang)+' '+u.y:Math.round(s/A).toLocaleString(lang)+' '+u.u}
+function csX(){
+  $('csb').innerHTML=`<p>${t('x0')}</p><div class="lab">${mtr('xbv',t('xb'))}<input type="range" min="4" max="80" value="${xb}" oninput="xb=+this.value;xUpd()">${mtr('xcv',t('xc'))}<div class="mrow" style="margin-top:8px"><span>${t('xt')}</span><b id="xtv"></b></div><div class="meter" style="height:22px"><div id="xm"></div></div><div style="position:relative;height:18px;font:.75rem 'Space Mono',monospace;color:var(--gray)">${[[0,'1 s'],[4.94,'1 '+t('day')],[7.5,'1 '+t('units').y],[17.6,'🌌']].map(([l,x])=>`<span style="position:absolute;left:${(l+7)/24.6*100}%;transform:translateX(-${l>17?100:50}%)">${x}</span>`).join('')}</div></div><div class="info">${t('xn')}</div>`;
+  xUpd();
+}
+function xUpd(){const c=2**xb,s=100*c/1e9;xb>=60&&award('x',50);$('xbv').textContent=xb;$('xcv').textContent=c<1e15?c.toLocaleString(lang):c.toExponential(1).replace('e+',' × 10^');$('xtv').textContent=fmtT(s);const w=Math.max(1,Math.min(100,(Math.log10(s)+7)/(17.6+7)*100));$('xm').style.width=w+'%';$('xm').style.background=s<60?'var(--green)':s<86400?'var(--orange)':'var(--red)'}
+function csGnn(){
+  const tr=truth(),hops=[new Set([gsel])],ec={},fl=new Set();
+  for(let r=0;r<gr;r++){const n=new Set(hops[r]);hops[r].forEach(x=>nb(x).forEach(c=>{n.add(c.from);n.add(c.to);r===gr-1&&fl.add(c.id)}));hops.push(n)}
+  if(pred)FAIL.forEach(f=>ec[f.id]=tr[f.id].ok?'var(--green)':'var(--red)');
+  $('csb').innerHTML=`<p>${t('n0')}</p><div class="brow"><button class="btn sm" onclick="gr=Math.min(3,gr+1);pred=false;csGnn()">${t('rnd')}</button><button class="btn sm" onclick="gr=0;pred=false;csGnn()">Reset</button><button class="btn sm pr" onclick="pred=true;award('gnn',100);csGnn()">${t('predict')}</button></div><div style="margin-top:10px">${gsvg(ec,hops[gr],pred?new Set():fl)}</div><div class="info ${pred?'ok':''}">${pred?t('pred')+'<br><small>'+t('predNote')+'</small>':t('rT')[gr]}</div>`;
+  document.querySelectorAll('.gn').forEach(g=>g.onclick=()=>{gsel=g.dataset.n;pred=false;csGnn()});
+}
+
+function quiz(){
+  phase=3;dots(5);const QS=t('QS');
+  if(qi>=QS.length)return show(summary);
+  const q=QS[qi];
+  quizCard(`<div class="qprog">${t('qn')(qi+1,QS.length)}</div>`,q.q,q.o,q.a,ok=>{ok&&score++;$('qfb').innerHTML=`<div class="info ${ok?'ok':'bad'} fade"><strong>${ok?t('ok'):t('no')}</strong> ${ok?'':t('hl')}</div><div class="brow"><button class="btn pr sm" onclick="qi++;show(quiz)">${qi<QS.length-1?t('nextQ'):t('res')}</button></div>`});
+}
+
+function summary(){phase=4;dots(6);const n=t('QS').length;$('scene').innerHTML=`<div class="card fade"><div class="score"><div style="color:var(--gray)">${t('total')}</div><div class="score-n">⚡ ${pts}</div><div class="rank">${t('ranks')[pts<800?0:pts<1600?1:pts<2400?2:3]}</div><div style="color:var(--gray);margin-top:6px">${t('quizS')(score,n)}</div></div><div class="lb" id="lbf"><input id="tn" maxlength="20" placeholder="${t('team')}"><button class="btn sm pr" onclick="saveLb()">${t('save')}</button></div><div id="lbt"></div><div class="info"><strong>${t('about')}</strong><br><br>${t('aboutTxt')}</div><div class="brow"><button class="btn" onclick="phase=0;pts=0;got=new Set();me=-1;$('pts').textContent=0;show(intro)">${t('play')}</button></div></div>`;drawLb()}
+
+cur=intro;setLang('en');
+</script>
+</body>
+</html>
