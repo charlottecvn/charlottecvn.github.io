@@ -53,6 +53,9 @@ ol{list-style:none;margin:0;padding:0}
 .a em{font-style:normal;border-bottom:1px solid;font-weight:500}
 .v{font-style:italic}
 .btn{display:inline-block;margin:.35rem .3rem 0 0;padding:0 .6rem;border:1px solid var(--text);border-radius:3px;color:var(--text);font-size:.75rem;line-height:1.6;text-transform:uppercase;font-style:normal}
+.btn.off{opacity:.45;cursor:default}
+.news{margin:-.8rem 0 1.5rem;font-size:.95rem}
+#phd .t{font-weight:500;font-size:1.1rem}
 .btn:hover{border-color:var(--theme);color:var(--theme);text-decoration:none}
 .cv li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:.55rem 0;border-top:1px solid var(--div)}
 .cv li:first-child{border-top:0}
@@ -69,7 +72,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--foot);color:var(-
 <body>
 <nav><div class="c">
 <a class="brand" href="#about"><b>Charlotte</b> Cambier van Nooten</a>
-<ul><li><a href="#about">about</a></li><li><a href="#publications">publications</a></li><li><a href="#talks">talks</a></li><li><a href="#teaching">teaching</a></li><li><a href="#cv">cv</a></li></ul>
+<ul><li><a href="#about">about</a></li><li><a href="#phd">phd</a></li><li><a href="#publications">publications</a></li><li><a href="#talks">talks</a></li><li><a href="#teaching">teaching</a></li><li><a href="#cv">cv</a></li></ul>
 <button id="theme" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
 </div></nav>
 
@@ -94,6 +97,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--foot);color:var(-
 
 <h2>selected publications</h2>
 <ol class="bib">
+<li><div class="abbr">PhD thesis</div><div><div class="t"><a href="#phd">Grow with the Flow: Scalable Graph Neural Networks for Energy Grid Reliability</a></div><div class="a"><em>C.A.I. Cambier van Nooten</em></div><div class="v">PhD thesis, Radboud University · public defence 30 March 2027</div><a class="btn" href="#phd">phd</a><span class="btn off">pdf (soon)</span></div></li>
 <li><div class="abbr">Energy &amp; AI</div><div><div class="t"><a href="https://www.sciencedirect.com/science/article/pii/S2666546826002818">From Nodes to Edges: Edge-Centric GNNs for Distribution Grid Reliability</a></div><div class="a"><em>C. Cambier van Nooten</em>, T. van de Poll, T. Heskes, and Y. Shapovalova</div><div class="v">Energy and AI</div><a class="btn" href="https://www.sciencedirect.com/science/article/pii/S2666546826002818">paper</a><a class="btn" href="https://github.com/charlottecvn/GINEE">code</a><a class="btn" href="https://doi.org/10.5281/zenodo.23063532">zenodo</a></div></li>
 <li><div class="abbr">ICML WSS</div><div><div class="t">Endpoint Symmetry for Edge Updates: Weight-Space Redundancy in GNNs on Undirected Graphs</div><div class="a"><em>C. Cambier van Nooten</em>, S. van den Beemt, Y. Shapovalova, and T. Heskes</div><div class="v">ICML 2026 Workshop on Weight-Space Symmetries, Seoul</div><a class="btn" href="https://github.com/charlottecvn/icml-wss-GNNsymmetry">code</a><a class="btn" href="https://doi.org/10.5281/zenodo.23063611">zenodo</a></div></li>
 </ol>
@@ -107,7 +111,21 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--foot);color:var(-
 </div>
 </section>
 
+<section id="phd"><h2>phd</h2>
+<div class="prof"><img src="figs/thesis_cover.jpg" alt="Cover of Grow with the Flow"></div>
+<p class="t">Grow with the Flow: Scalable Graph Neural Networks for Energy Grid Reliability</p>
+<p><b>Public defence:</b> Tuesday 30 March 2027, 16:30<br>Aula, Radboud University, Comeniuslaan 2, Nijmegen</p>
+<p><b>Supervisor:</b> Prof. dr. T.M. Heskes · <b>Co-supervisor:</b> Dr. Y. Shapovalova<br><b>Manuscript committee:</b> Prof. dr. G.J. Lord, Prof. dr. D. Ernst (University of Liège), Dr. D. Düştegör (University of Groningen)</p>
+<p>In much of the Netherlands, households and companies now wait months or years for a grid connection, because the medium-voltage grids they depend on are full. For every new connection, grid operators must check whether the grid can still withstand the failure of a single cable, a check that is slow to compute. This thesis asks a simple question: can that check be learned? It develops graph neural networks that predict it on real distribution grids, indicate how far each prediction can be trusted, and point to the cables where problems lie, helping the grid grow with the flow of the energy transition.</p>
+<p><span class="btn off">PDF (available soon)</span><a class="btn" href="https://doi.org/10.5281/zenodo.23009794">code and data</a><a class="btn" href="phd_puzzles/">puzzles</a></p>
+</section>
+
 <section id="publications"><h2>publications</h2>
+
+<div class="yr">2027</div>
+<ol class="bib">
+<li><div class="abbr">PhD thesis</div><div><div class="t"><a href="#phd">Grow with the Flow: Scalable Graph Neural Networks for Energy Grid Reliability</a></div><div class="a"><em>C.A.I. Cambier van Nooten</em></div><div class="v">PhD thesis, Radboud University · public defence 30 March 2027</div><a class="btn" href="#phd">phd</a><span class="btn off">pdf (soon)</span></div></li>
+</ol>
 
 <div class="yr">2026</div>
 <ol class="bib">
