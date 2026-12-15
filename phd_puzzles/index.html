@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle solutions – Grow with the Flow</title>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--text:#000;--light:#828282;--theme:#5d7b86;--div:rgba(0,0,0,.1)}
+:root[data-theme="dark"]{--bg:#1c1c1d;--text:#e8e8e8;--light:#cfcfcf;--theme:#93b3bd;--div:rgba(255,255,255,.12)}
+body{margin:0;background:var(--bg);color:var(--text);font:300 1rem/1.6 Roboto,system-ui,sans-serif}
+a{color:var(--theme);text-decoration:none}a:hover{text-decoration:underline}
+.c{max-width:900px;margin:0 auto;padding:1rem 15px 3rem}
+h1{font-weight:300;font-size:2.4rem;margin:1.5rem 0 .2rem}
+.desc{color:var(--light);margin:0 0 1rem}
+h2{color:var(--theme);font-weight:400;font-size:1.5rem;margin:2.4rem 0 1rem;border-bottom:1px solid var(--div)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;align-items:end}
+figure{margin:0;text-align:center}
+img{width:100%;height:auto;background:#fff;border-radius:4px;padding:6px;box-sizing:border-box}
+button{background:none;border:0;color:var(--text);cursor:pointer;padding:0}
+.top{display:flex;justify-content:space-between;align-items:center}
+figcaption{font-size:.8rem;color:var(--light);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem}
+</style>
+</head>
+<body><div class="c">
+<p class="top"><a href="../">← Charlotte Cambier van Nooten</a><button id="theme" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></p>
+<h1>Puzzle solutions</h1>
+<p class="desc">From the PhD thesis <i>Grow with the Flow: Scalable Graph Neural Networks for Energy Grid Reliability</i>. Download the <a href="puzzles_print.pdf">puzzles</a> or the <a href="puzzles_solutions.pdf">solutions</a> as PDF.</p>
+<h2>Cables</h2>
+<div class="g"><figure><img src="cables-easy.svg" alt="Cables, easy"><figcaption>easy</figcaption></figure><figure><img src="cables-medium.svg" alt="Cables, medium"><figcaption>medium</figcaption></figure><figure><img src="cables-hard.svg" alt="Cables, hard"><figcaption>hard</figcaption></figure></div>
+<h2>Substations</h2>
+<div class="g"><figure><img src="substations-easy.svg" alt="Substations, easy"><figcaption>easy</figcaption></figure><figure><img src="substations-medium.svg" alt="Substations, medium"><figcaption>medium</figcaption></figure><figure><img src="substations-hard.svg" alt="Substations, hard"><figcaption>hard</figcaption></figure></div>
+<h2>Not radial</h2>
+<div class="g"><figure><img src="ring-easy.svg" alt="Not radial, easy"><figcaption>easy</figcaption></figure><figure><img src="ring-medium.svg" alt="Not radial, medium"><figcaption>medium</figcaption></figure><figure><img src="ring-hard.svg" alt="Not radial, hard"><figcaption>hard</figcaption></figure></div>
+</div>
+<script>
+var r=document.documentElement;if(!r.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches)r.dataset.theme="dark";
+document.getElementById("theme").onclick=function(){r.dataset.theme=r.dataset.theme=="dark"?"light":"dark";try{localStorage.setItem("theme",r.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>
